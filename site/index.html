@@ -396,7 +396,7 @@
             <li>Serving attorneys on the Gulf Coast and nationwide.</li>
           </ul>
         </div>
-        <form class="contact-form reveal" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+        <form class="contact-form reveal" id="case-review-form" action="/api/contact" method="POST" novalidate>
           <div class="row">
             <label>Name <span class="req" aria-hidden="true">*</span><input type="text" name="name" required autocomplete="name"></label>
             <label>Firm <span class="req" aria-hidden="true">*</span><input type="text" name="firm" required autocomplete="organization"></label>
@@ -422,7 +422,11 @@
           <label>Brief case summary <span class="req" aria-hidden="true">*</span>
             <textarea name="summary" rows="5" required placeholder="A short paragraph about the case, the clinical issues, and what you need reviewed."></textarea>
           </label>
-          <button type="submit" class="btn btn-primary btn-block">Send Case Review Request</button>
+          <div class="hp-field" aria-hidden="true">
+            <label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" data-submit>Send Case Review Request</button>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
           <p class="form-note">By submitting you agree to a confidential scoping conversation. This form does not create an engagement.</p>
         </form>
       </div>

@@ -123,6 +123,62 @@
     });
   }
 
+  /* ---------- contact form (Resend via /api/contact) ---------- */
+  var form = document.getElementById('case-review-form');
+  if (form) {
+    var statusEl = document.getElementById('form-status');
+    var submitBtn = form.querySelector('[data-submit]');
+    var originalBtnText = submitBtn ? submitBtn.textContent : '';
+
+    function setStatus(msg, kind) {
+      if (!statusEl) return;
+      statusEl.textContent = msg || '';
+      statusEl.classList.remove('is-error', 'is-success');
+      if (kind) statusEl.classList.add('is-' + kind);
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (form.classList.contains('is-submitting')) return;
+
+      if (typeof form.reportValidity === 'function' && !form.reportValidity()) return;
+
+      var data = {};
+      new FormData(form).forEach(function (v, k) { data[k] = typeof v === 'string' ? v : ''; });
+
+      form.classList.add('is-submitting');
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
+      setStatus('', null);
+
+      fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(data)
+      })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, body: j }; });
+        })
+        .then(function (result) {
+          form.classList.remove('is-submitting');
+          if (result.ok) {
+            form.classList.add('is-success');
+            if (submitBtn) submitBtn.textContent = 'Request received ✓';
+            setStatus('Thanks — your request is in. Dr. Littles will respond within one business day. A confirmation is on its way to your inbox.', 'success');
+            form.reset();
+          } else {
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = originalBtnText; }
+            var msg = (result.body && result.body.error) || 'Something went wrong. Please try again, or email LittlesLNC@gulfcoastclinicalconsulting.com directly.';
+            setStatus(msg, 'error');
+          }
+        })
+        .catch(function () {
+          form.classList.remove('is-submitting');
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = originalBtnText; }
+          setStatus('Network error. Please try again, or email LittlesLNC@gulfcoastclinicalconsulting.com directly.', 'error');
+        });
+    });
+  }
+
   /* ---------- GSAP layer (parallax + micro-motion) ---------- */
   function initGsap() {
     if (reduced) return;
